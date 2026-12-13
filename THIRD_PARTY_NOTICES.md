@@ -42,6 +42,8 @@ client is downloaded on the phone from Valve's servers).
 | libadrenotools, liblinkernsbypass | BSD-2-Clause | technique reference only | no code |
 | Mesa BPTC tables (BC6H / BC7 partitions, anchors, modes) | MIT | `runtime/graphics/metal/shaders/bcn_decode_tables.glsl` | yes, as SPIR-V inside `libmachlator.so` |
 | Mesa (Turnip, ir3) | MIT | reference only | no code |
+| Android NDK headers (AAudio, media, native_window, log) | Apache-2.0 | `linux/compat/` (the Linux build's stand-ins for these APIs are `linux/host/android_*.cpp`) | no; Linux build only, declarations |
+| LLVM libc++ / libc++abi / libunwind 18.1.8, built with the NDK's `__ndk1` namespace | Apache-2.0 WITH LLVM-exception | `linux/docker/Dockerfile`, statically linked | no; in the Linux `machlator` executable |
 
 ---
 

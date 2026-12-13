@@ -75,12 +75,18 @@ void restore_signals(const char* where) {
 void load_client() {
     std::call_once(g_load_once, [] {
         save_signals();
+#ifdef __ANDROID__
         for (const char* dep : {"libtier0_s.so", "libvstdlib_s.so", "libsteamnetworkingsockets.so"}) {
             const std::string p = g_lib_dir + "/" + dep;
             void* h = dlopen(p.c_str(), RTLD_NOW | RTLD_GLOBAL);
             if (!h) MLR_LOGE(kTag, "Steam: cannot load %s: %s", p.c_str(), dlerror());
         }
         const std::string path = g_lib_dir + "/libsteamclient.so";
+#else
+        // The Linux host: the running Steam client's own arm64 library (<Steam>/linuxarm64), the one a native Linux
+        // game's libsteam_api.so loads; it reaches that client like any game on the machine.
+        const std::string path = g_lib_dir + "/steamclient.so";
+#endif
         g_client = dlopen(path.c_str(), RTLD_NOW | RTLD_GLOBAL);
         restore_signals("dlopen");
         if (!g_client) {
