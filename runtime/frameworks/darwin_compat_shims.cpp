@@ -53,6 +53,7 @@
 #include "../darwin/darwin_abi.hpp"
 #include "../darwin/guest_pthread.hpp"
 #include "../darwin/darwin_commoncrypto.hpp"
+#include "../darwin/darwin_crt.hpp"
 #include "../darwin/darwin_libsystem_ext.hpp"
 #include "carbon_keylayout.hpp"
 #include "../objc/objc_runtime.hpp"
@@ -183,6 +184,11 @@ int ue4_kill(pid_t pid, int sig) {
     if (sig != 0) {
         MLR_LOGW(kTag, "kill(pid %d, Darwin signal %d -> %d) from %s", pid, sig, hs,
                  caller_text(__builtin_return_address(0)).c_str());
+    }
+    // The game ends its own process (Unity's Mac player sends itself SIGKILL on quit): what runs at its exit() runs now.
+    if (hs == SIGKILL && (pid == ::getpid() || pid == 0)) {
+        darwin::run_process_end_hook();
+        machlator::flush_log();
     }
     return ::kill(pid, hs) == 0 ? 0 : fail_with_host_errno();
 }
